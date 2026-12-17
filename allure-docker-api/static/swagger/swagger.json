@@ -2,7 +2,7 @@
    "openapi":"3.0.0",
    "info":{
       "description":"Interact with Allure Docker container",
-      "version":"3.3.1",
+      "version":"3.34.1",
       "title":"Allure Docker Service API",
       "contact":{
          "email":"development@intellon.io"

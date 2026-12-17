@@ -440,7 +440,7 @@ blacklist = set() #pylint: disable=invalid-name
 jwt = JWTManager(app) #pylint: disable=invalid-name
 
 @jwt.token_in_blocklist_loader
-def check_if_token_in_blacklist(jwt_header, jwt_data):
+def check_if_token_in_blacklist(_jwt_header, jwt_data):
     jti = jwt_data['jti']
     return jti in blacklist
 
@@ -461,7 +461,7 @@ def unauthorized_loader(msg):
     }), 401
 
 @jwt.expired_token_loader
-def my_expired_token_callback(jwt_headers, jwt_payload):
+def my_expired_token_callback(_jwt_headers, jwt_payload):
     token_type = jwt_payload['type']
     return jsonify({
         'meta_data': {
@@ -471,7 +471,7 @@ def my_expired_token_callback(jwt_headers, jwt_payload):
     }), 401
 
 @jwt.revoked_token_loader
-def revoked_token_loader(jwt_header, jwt_payload):
+def revoked_token_loader(_jwt_header, _jwt_payload):
     return jsonify({
         'meta_data': {
             'message': 'Revoked Token'
@@ -497,7 +497,7 @@ def jwt_refresh_token_required(fn): #pylint: disable=invalid-name, function-rede
     return wrapper
 
 @jwt.user_lookup_loader
-def user_loader_callback(jwt_header, jwt_data):
+def user_loader_callback(_jwt_header, jwt_data):
     identity = jwt_data['sub']
     if identity not in USERS_INFO:
         return None

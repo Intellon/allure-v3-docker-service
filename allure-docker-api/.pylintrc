@@ -1,10 +1,16 @@
-[MASTER]
+[MAIN]
 disable=
     missing-module-docstring,
     missing-function-docstring,
-    broad-except,
+    broad-exception-caught,
+    broad-exception-raised,
     raise-missing-from,
     consider-using-f-string,
     consider-using-with,
     unspecified-encoding,
     redefined-outer-name
+
+[BASIC]
+# Module level configuration flags are written in UPPER_CASE but reassigned
+# conditionally, which pylint >= 4 classifies as variables instead of constants.
+variable-rgx=([a-z_][a-z0-9_]*|[A-Z_][A-Z0-9_]*)$
