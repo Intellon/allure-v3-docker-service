@@ -8,9 +8,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to build and publish (e.g. 3.3.1)'
+        description: 'Version to build and publish (e.g. 3.34.1)'
         required: true
-        default: '3.3.1'
+        default: '3.34.1'
         type: string
       tag_latest:
         description: 'Also tag as latest?'
@@ -26,7 +26,7 @@ on:
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: intellon/allure-docker-service
-  ALLURE_RELEASE: 3.3.1
+  ALLURE_RELEASE: 3.34.1
 
 jobs:
   build_release:
@@ -51,7 +51,7 @@ jobs:
       build_version: ${{ steps.prepare.outputs.build_version }}
     steps:
       - name: Pulling code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Preparing
         id: prepare
@@ -97,13 +97,13 @@ jobs:
 
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
         with:
           platforms: all
 
       - name: Set up Docker Buildx
         id: buildx
-        uses: docker/setup-buildx-action@v3
+        uses: docker/setup-buildx-action@v4
 
       - name: Docker Building
         run: |
@@ -189,7 +189,7 @@ jobs:
       contents: write
     steps:
       - name: Pulling code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Create GitHub Release
         env:

@@ -88,7 +88,7 @@ docker compose -f docker-compose-dev.yml logs -f
 docker compose -f docker-compose-dev.yml down
 ```
 
-The dev compose file builds the image from `docker/Dockerfile` using `ALLURE_RELEASE=3.3.1`, so local changes under `allure-docker-api/` and `allure-docker-scripts/` are picked up on `--build`.
+The dev compose file builds the image from `docker/Dockerfile` using `ALLURE_RELEASE=3.34.1`, so local changes under `allure-docker-api/` and `allure-docker-scripts/` are picked up on `--build`.
 
 ## Local Docker Build & Test
 
@@ -97,7 +97,7 @@ Build and run only locally (without pushing to any registry):
 # Build
 docker build -t allure-docker-service \
   -f docker/Dockerfile \
-  --build-arg ALLURE_RELEASE=3.3.1 .
+  --build-arg ALLURE_RELEASE=3.34.1 .
 
 # Run
 docker run -d --name allure -p 7272:5050 \
@@ -208,12 +208,12 @@ The pipeline runs automatically on version tags and can be triggered manually. I
 
 **Automatic** — push a version tag:
 ```sh
-git tag v3.3.1
-git push origin v3.3.1
+git tag v3.34.1
+git push origin v3.34.1
 ```
 
 **Manual** — trigger via GitHub UI:
-Go to **Actions > Allure Docker Service Workflow > Run workflow**, enter the version (e.g. `3.3.1`) and choose whether to tag as `latest`.
+Go to **Actions > Allure Docker Service Workflow > Run workflow**, enter the version (e.g. `3.34.1`) and choose whether to tag as `latest`.
 
 **Prerequisite:** Enable **Settings > Actions > General > Workflow permissions > Read and write permissions** in your GitHub repository.
 
@@ -224,17 +224,17 @@ Go to **Actions > Allure Docker Service Workflow > Run workflow**, enter the ver
 echo $GITHUB_TOKEN | docker login ghcr.io -u YOUR_GITHUB_USERNAME --password-stdin
 
 # 2. Build
-docker build -t ghcr.io/intellon/allure-docker-service:3.3.1 \
+docker build -t ghcr.io/intellon/allure-docker-service:3.34.1 \
   -f docker/Dockerfile \
-  --build-arg ALLURE_RELEASE=3.3.1 \
-  --build-arg BUILD_VERSION=3.3.1 \
+  --build-arg ALLURE_RELEASE=3.34.1 \
+  --build-arg BUILD_VERSION=3.34.1 \
   --build-arg BUILD_REF=$(git rev-parse --short HEAD) \
   --build-arg BUILD_DATE=$(date -u +'%Y-%m-%dT%H:%M:%SZ') .
 
-docker tag ghcr.io/intellon/allure-docker-service:3.3.1 ghcr.io/intellon/allure-docker-service:latest
+docker tag ghcr.io/intellon/allure-docker-service:3.34.1 ghcr.io/intellon/allure-docker-service:latest
 
 # 3. Push
-docker push ghcr.io/intellon/allure-docker-service:3.3.1
+docker push ghcr.io/intellon/allure-docker-service:3.34.1
 docker push ghcr.io/intellon/allure-docker-service:latest
 ```
 
@@ -243,10 +243,10 @@ docker push ghcr.io/intellon/allure-docker-service:latest
 docker buildx create --name multiarch --use
 docker buildx build --no-cache \
   --platform linux/amd64,linux/arm64 \
-  -t ghcr.io/intellon/allure-docker-service:3.3.1 \
+  -t ghcr.io/intellon/allure-docker-service:3.34.1 \
   -t ghcr.io/intellon/allure-docker-service:latest \
   -f docker/Dockerfile \
-  --build-arg ALLURE_RELEASE=3.3.1 \
+  --build-arg ALLURE_RELEASE=3.34.1 \
   --push .
 ```
 

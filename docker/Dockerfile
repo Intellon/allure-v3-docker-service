@@ -1,20 +1,21 @@
-ARG NODE_VERSION=22
+ARG NODE_VERSION=24
+ARG DEBIAN_RELEASE=trixie
 ARG BUILD_DATE
 ARG BUILD_VERSION
 ARG BUILD_REF
-ARG ALLURE_RELEASE=3.3.1
+ARG ALLURE_RELEASE=3.34.1
 ARG UID=1000
 ARG GID=1000
-ARG PYTHON_VERSION=3.13 # Only used in dev_stage for pylint
+# Only used in dev_stage for pylint
+ARG PYTHON_VERSION=3.15
 
 ######
 
 FROM python:${PYTHON_VERSION}-alpine AS dev_stage
 RUN apk update
 RUN apk add build-base
-RUN pip install -U pylint
-RUN pip install --upgrade pip==25.2 setuptools==80.9.0 wheel==0.45.1 waitress==3.0.2 && \
-    pip install -Iv Flask==3.1.2 Flask-JWT-Extended==4.7.1 flask-swagger-ui==4.11.1 requests==2.32.5
+RUN pip install --upgrade pip==26.3.1 setuptools==84.2.1 wheel==0.48.0 pylint==4.2.0 waitress==3.0.2 && \
+    pip install -Iv Flask==3.1.3 Flask-JWT-Extended==4.7.4 flask-swagger-ui==5.36.0 requests==2.34.2
 
 ENV ROOT_DIR=/code
 RUN mkdir -p $ROOT_DIR
@@ -23,7 +24,7 @@ COPY allure-docker-api $ROOT_DIR/allure-docker-api
 RUN pylint --rcfile=allure-docker-api/.pylintrc allure-docker-api
 
 ######
-FROM node:${NODE_VERSION}-bookworm-slim
+FROM node:${NODE_VERSION}-${DEBIAN_RELEASE}-slim
 ARG NODE_VERSION
 ARG BUILD_DATE
 ARG BUILD_VERSION
@@ -32,16 +33,27 @@ ARG ALLURE_RELEASE
 ARG UID
 ARG GID
 
-LABEL org.label-schema.build-date=${BUILD_DATE} \
+LABEL org.opencontainers.image.title="Allure Docker Service" \
+    org.opencontainers.image.description="Allure Report 3 as a service with a REST API to manage results, reports and projects." \
+    org.opencontainers.image.version=${BUILD_VERSION} \
+    org.opencontainers.image.created=${BUILD_DATE} \
+    org.opencontainers.image.revision=${BUILD_REF} \
+    org.opencontainers.image.source="https://github.com/Intellon/allure-v3-docker-service" \
+    org.opencontainers.image.url="https://github.com/Intellon/allure-v3-docker-service" \
+    org.opencontainers.image.documentation="https://github.com/Intellon/allure-v3-docker-service#readme" \
+    org.opencontainers.image.licenses="Apache-2.0" \
+    org.opencontainers.image.vendor="Intellon" \
+    org.opencontainers.image.authors="Intellon <development@intellon.io>" \
+    org.label-schema.build-date=${BUILD_DATE} \
     org.label-schema.docker.dockerfile="docker/Dockerfile" \
     org.label-schema.license="Apache-2.0" \
-    org.label-schema.name="Allure Framework" \
+    org.label-schema.name="Allure Docker Service" \
     org.label-schema.version=${BUILD_VERSION} \
-    org.label-schema.description="Allure Report is a flexible multi-language test report tool." \
+    org.label-schema.description="Allure Report 3 as a service with a REST API to manage results, reports and projects." \
     org.label-schema.url="https://allurereport.org/" \
     org.label-schema.vcs-ref=${BUILD_REF} \
     org.label-schema.vcs-type="Git" \
-    org.label-schema.vcs-url="https://github.com/Intellon/allure-docker-service" \
+    org.label-schema.vcs-url="https://github.com/Intellon/allure-v3-docker-service" \
     authors="Intellon <development@intellon.io>"
 
 RUN apt-get update && \
@@ -53,11 +65,14 @@ RUN apt-get update && \
       python3 \
       python3-pip && \
     ln -sf /usr/bin/python3 /usr/bin/python && \
-    python3 -m pip install --break-system-packages \
-      setuptools==80.9.0 wheel==0.45.1 waitress==3.0.2 pipdeptree==2.29.0 \
-      cffi==2.0.0 cryptography==46.0.3 && \
+    python3 -m pip install --break-system-packages --ignore-installed pip==26.3.1 && \
+    apt-get purge -y python3-pip && \
+    apt-get autoremove -y && \
+    python3 -m pip install --break-system-packages --ignore-installed \
+      setuptools==84.2.1 wheel==0.48.0 waitress==3.0.2 pipdeptree==4.2.23 \
+      cffi==2.1.1 cryptography==51.0.1 && \
     python3 -m pip install --break-system-packages --ignore-installed --upgrade \
-      Flask==3.1.2 Flask-JWT-Extended==4.7.1 flask-swagger-ui==4.11.1 requests==2.32.5 && \
+      Flask==3.1.3 Flask-JWT-Extended==4.7.4 flask-swagger-ui==5.36.0 requests==2.34.2 && \
     rm -rf /var/lib/apt/lists/*
 
 RUN npm install -g allure@${ALLURE_RELEASE} && \

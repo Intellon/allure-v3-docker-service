@@ -75,12 +75,16 @@ else
     rm -f $PROJECT_HISTORY_FILE
 fi
 
+# Allure >= 3.4 resolves the results argument as a glob pattern, which does not
+# follow symlinked directories (e.g. the default project's results -> /app/allure-results)
+RESOLVED_PROJECT_RESULTS=$(readlink -f "$PROJECT_RESULTS")
+
 allure awesome \
     --report-name "$PROJECT_ID" \
     --report-language en \
     $HISTORY_ARGS \
     -o $PROJECT_REPORTS/latest \
-    $PROJECT_RESULTS
+    "$RESOLVED_PROJECT_RESULTS"
 
 # Keep only the last N history entries (max lookback reports)
 if [ -n "$HISTORY_ARGS" ] && [ -f "$PROJECT_HISTORY_FILE" ]; then
@@ -94,7 +98,8 @@ fi
 
 # Strip Google Analytics tracking injected by the awesome plugin
 if [ -f "$PROJECT_REPORTS/latest/index.html" ]; then
-    sed -i '/googletagmanager\.com\/gtag\/js/d; /window\.dataLayer = window\.dataLayer/,/gtag(.config., .G-/d' \
+    # Remove the gtag loader and the whole inline gtag <script> block (the config object spans multiple lines)
+    perl -0pi -e 's{<script[^>]*googletagmanager\.com/gtag/js[^>]*>\s*</script>\s*}{}g; s{<script>(?:(?!</script>).)*?window\.dataLayer(?:(?!</script>).)*?</script>\s*}{}gs' \
         $PROJECT_REPORTS/latest/index.html
 fi
 
