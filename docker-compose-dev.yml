@@ -1,10 +1,20 @@
-volumes:
-  allure-docker-service:
-    driver: local
+# Local development: builds BOTH images from source (this repo + sibling checkout of
+# allure-v3-docker-service-ui) and runs them together.
+#
+#   docker compose -f docker-compose-dev.yml up -d --build
+#
+# Architecture: no "platform" is pinned, so Docker detects the host and builds/runs
+# natively (linux/arm64 on Apple Silicon, linux/amd64 on Intel/AMD).
+# Force a specific architecture, e.g. to reproduce the amd64 CI image (emulated, slower):
+#
+#   DOCKER_DEFAULT_PLATFORM=linux/amd64 docker compose -f docker-compose-dev.yml up -d --build
+#
+# The sibling repo is expected next to this one; override its location with
+#   ALLURE_UI_REPO=/path/to/allure-v3-docker-service-ui
 
 services:
-  allure-docker-service:
-    platform: linux/amd64
+  allure:
+    image: allure-docker-service:local
     build:
       context: .
       dockerfile: docker/Dockerfile
@@ -30,11 +40,20 @@ services:
       - "7272:5050"
     volumes:
       - ./docker/.data/allure-docker-service/allure-results:/app/allure-results
+      - ./docker/.data/allure-docker-service/projects:/app/projects
 
   allure-ui:
-    image: "ghcr.io/intellon/allure-docker-service-ui"
+    image: allure-docker-service-ui:local
+    build:
+      context: ${ALLURE_UI_REPO:-../allure-v3-docker-service-ui}
+      dockerfile: docker/Dockerfile
+      args:
+        VERSION: 3.34.1
     environment:
       ALLURE_DOCKER_PUBLIC_API_URL: "http://localhost:7272"
       ALLURE_DOCKER_PUBLIC_API_URL_PREFIX: ""
+      #URL_PREFIX: "/my-prefix"
     ports:
       - "7474:5252"
+    depends_on:
+      - allure
