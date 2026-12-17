@@ -103,12 +103,24 @@ if [ -f "$PROJECT_REPORTS/latest/index.html" ]; then
         $PROJECT_REPORTS/latest/index.html
 fi
 
+# Deduplicate the static report assets (content-hashed JS/CSS chunks, ~2.7 MB per report)
+# by hardlinking them to identical files of already existing reports. Hardlinks keep every
+# report self-contained: removing a report never breaks another one, and stored reports
+# survive container re-creation and Allure upgrades. Falls back to a plain copy if the
+# filesystem does not support hardlinks.
 if [ "$OPTIMIZE_STORAGE" == "1" ] ; then
     REPORT_DIR=$PROJECT_REPORTS/latest
-    for ASSET in app.js styles.css; do
-        if [ -f "$ALLURE_RESOURCES/$ASSET" ] && [ -f "$REPORT_DIR/$ASSET" ]; then
-            ln -sf $ALLURE_RESOURCES/$ASSET $REPORT_DIR/$ASSET
-        fi
+    find "$REPORT_DIR" -maxdepth 1 -type f -regextype posix-extended -regex '.*-[0-9a-f]{16,}\.[a-zA-Z0-9.]+' | while read -r ASSET; do
+        ASSET_NAME=$(basename -- "$ASSET")
+        for CANDIDATE in "$STATIC_CONTENT_PROJECTS"/*/reports/*/"$ASSET_NAME"; do
+            [ -f "$CANDIDATE" ] || continue
+            [ "$CANDIDATE" = "$ASSET" ] && continue
+            [ "$CANDIDATE" -ef "$ASSET" ] && break
+            if cmp -s "$CANDIDATE" "$ASSET"; then
+                ln -f "$CANDIDATE" "$ASSET" 2>/dev/null || true
+                break
+            fi
+        done
     done
 fi
 

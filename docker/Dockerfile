@@ -91,7 +91,6 @@ ENV PYTHON_VERSION=3
 ENV ROOT=/app
 ENV ALLURE_HOME=/usr/lib/node_modules/allure
 ENV PATH=$PATH:/usr/lib/node_modules/.bin
-ENV ALLURE_RESOURCES=$ROOT/resources
 ENV RESULTS_DIRECTORY=$ROOT/allure-results
 ENV REPORT_DIRECTORY=$ROOT/allure-report
 ENV RESULTS_HISTORY=$RESULTS_DIRECTORY/history
@@ -117,12 +116,7 @@ RUN chmod +x $ROOT/*.sh && \
     mkdir $RESULTS_DIRECTORY && \
     mkdir -p $DEFAULT_PROJECT_REPORTS/latest && \
     ln -sf $RESULTS_DIRECTORY $DEFAULT_PROJECT_RESULTS && \
-    ln -sf $DEFAULT_PROJECT_REPORTS/latest $REPORT_DIRECTORY && \
-    allure generate -o /tmp/resources && \
-    mkdir -p $ALLURE_RESOURCES && \
-    cp /tmp/resources/app.js $ALLURE_RESOURCES 2>/dev/null || true && \
-    cp /tmp/resources/styles.css $ALLURE_RESOURCES 2>/dev/null || true && \
-    rm -rf /tmp/resources
+    ln -sf $DEFAULT_PROJECT_REPORTS/latest $REPORT_DIRECTORY
 
 RUN chown -R ${UID}:${GID} $ROOT
 

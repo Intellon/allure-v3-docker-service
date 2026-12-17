@@ -56,7 +56,7 @@ docker compose up -d
 | `DEV_MODE` | `0` | Set to `1` for Flask debug mode |
 | `TLS` | `0` | Set to `1` to enable HTTPS |
 | `URL_PREFIX` | - | API URL prefix (e.g., `/my-prefix`) |
-| `OPTIMIZE_STORAGE` | `0` | Set to `1` to use symlinks for shared report assets |
+| `OPTIMIZE_STORAGE` | `0` | Set to `1` to deduplicate the shared static report assets (~2.7 MB per report) via hardlinks |
 | `API_RESPONSE_LESS_VERBOSE` | `0` | Set to `1` to reduce API response verbosity |
 
 ### Volumes
